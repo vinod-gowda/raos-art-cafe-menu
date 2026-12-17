@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rao's Art Café · Menu</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --cream:#f7f0e0; --ink:#f4ead6; --plum:#e9d7ab; --green:#d4b06a; --gold:#d9a54e; --gold-soft:#e6b45f; --burg:#5e1423; --burg2:#4a0f1b;
+  --serif:'Cormorant Garamond','Palatino Linotype',Georgia,serif; --sans:'Jost','Helvetica Neue',Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;background:
+  #f7f0e0;overflow:hidden}
+#stage::before{content:"";position:absolute;inset:0;opacity:.5;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .12 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
+
+/* ---------- MENU (static) ---------- */
+#menu{position:absolute;left:72px;top:60px;width:1268px;height:930px;font-family:var(--sans);color:var(--ink);font-size:22px}
+#cols{height:100%;display:flex;gap:24px;align-items:stretch;transition:opacity .6s}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
+.sec{background:linear-gradient(180deg,#6a1829,#541120);border:1px solid rgba(217,165,78,.35);box-shadow:0 18px 40px -22px rgba(74,15,27,.55);border-radius:22px;padding:1.05em 1.3em 1.0em;opacity:0;transform:translateY(14px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.sec{display:flex;flex-direction:column}
+.col .sec:last-child{flex:1}
+.gs{flex:1;display:flex;flex-direction:column;justify-content:flex-start}
+.sec h2{font-family:var(--sans);font-weight:500;text-transform:uppercase;font-size:.78em;letter-spacing:.3em;line-height:1;color:var(--gold);padding-bottom:.95em;margin-bottom:.35em;border-bottom:1px solid rgba(217,165,78,.45)}
+.grp+.grp{margin-top:.55em;padding-top:.55em;border-top:1px solid rgba(242,233,214,.10)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.26em 0;line-height:1.22}
+.row .n{font-weight:400;letter-spacing:.01em;color:var(--ink);flex:1;min-width:0}
+.row .p{font-family:var(--serif);font-weight:600;font-size:1.2em;line-height:1;color:var(--gold-soft);font-variant-numeric:lining-nums tabular-nums;text-align:right;min-width:2.1em}
+
+/* ---------- RIGHT COLUMN ---------- */
+#side{position:absolute;left:1388px;top:60px;width:460px;height:930px;display:flex;flex-direction:column;align-items:stretch}
+#logo{width:100%;display:block;background:#fffaf0;padding:12px 22px;border-radius:22px;border:1px solid rgba(94,20,35,.25);box-shadow:0 14px 34px -20px rgba(74,15,27,.5)}
+#photo{position:relative;margin-top:24px;width:100%;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:#16201c;box-shadow:0 24px 50px -22px rgba(74,15,27,.6);isolation:isolate;border:1px solid rgba(94,20,35,.35)}
+#frame{display:none}
+.slide{position:absolute;inset:0;overflow:hidden;will-change:clip-path,opacity}
+.slide img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;will-change:transform}
+#shade{position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(transparent 68%,rgba(0,0,0,.45))}
+#veg{position:absolute;left:18px;top:18px;z-index:7;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 12px;border-radius:99px;background:rgba(11,18,16,.62);backdrop-filter:blur(8px);border:1px solid rgba(201,164,92,.5);font:500 14px var(--sans);letter-spacing:.3em;color:#f2e9d6}
+#veg i{width:11px;height:11px;border-radius:50%;background:#4cb36b;box-shadow:0 0 0 3px rgba(76,179,107,.3)}
+#bar{position:absolute;left:0;bottom:0;height:4px;width:100%;z-index:6;background:linear-gradient(90deg,var(--gold),var(--gold-soft));transform-origin:0 50%;transform:scaleX(0)}
+#cap{margin-top:26px;text-align:center;height:104px;flex:none}
+#cap .k{font-family:var(--sans);font-size:15px;letter-spacing:.4em;text-transform:uppercase;color:#b27a22;font-weight:500;padding-left:.4em}
+#cap .t{font-family:var(--serif);font-style:italic;font-weight:600;font-size:46px;line-height:1.1;color:var(--burg);margin-top:8px;white-space:nowrap}
+#cap .t b{font-family:var(--serif);font-style:normal;font-weight:600;color:#b27a22;font-size:.78em;margin-left:.5em}
+#note{position:absolute;left:72px;bottom:24px;font-family:var(--sans);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:rgba(94,20,35,.6)}
+#status{position:absolute;right:30px;bottom:24px;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .6s}
+#status.off{background:#c0392b;opacity:.55}
+</style>
+</head>
+<body>
+<div id="stage">
+  <main id="menu"><div id="cols"></div></main>
+  <aside id="side">
+    <img id="logo" src="logo.png" alt="Rao's Art Café — Homely Coastal Cuisine">
+    <div id="photo"><div id="veg"><i></i>PURE VEG</div><div id="shade"></div><div id="bar"></div></div>
+    <div id="frame"></div>
+    <div id="cap"><div class="k"></div><div class="t"></div></div>
+  </aside>
+  <div id="note">Coastal Flavours, Just Like Home &nbsp;·&nbsp; All prices in ₹</div>
+  <i id="status"></i>
+</div>
+
+<script>
+/* =====================  SETTINGS — edit here  ===================== */
+const CONFIG = {
+  sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQy4Jx9xJaoTB0PchrhwgblsVldg2fdJqzYv92wrV_oiLGdWBqZcXq5ZBfMOybxLAn_aBIHAXJ4EeN2/pub?output=tsv",
+  sheetRefreshSeconds: 60,      // how often the Google Sheet is re-read
+  photoSeconds: 8,              // how long each photo stays (also: ?interval=10 in the URL)
+  transitionMs: 1700,           // length of the photo transition
+  eveningFromHour: 15,          // "Evening only" photos appear from this hour (24h clock) ...
+  eveningToHour: 23,            // ... until this hour. Set both to 0 to always show them.
+  reloadEveryHours: 12          // page quietly reloads itself to stay fresh
+};
+const q = new URLSearchParams(location.search);
+if (q.get("interval")) CONFIG.photoSeconds = Math.max(3, +q.get("interval"));
+if (q.get("refresh"))  CONFIG.sheetRefreshSeconds = Math.max(15, +q.get("refresh"));
+
+/* Photos live in /images. `match` finds the price in the sheet for the caption. */
+const PHOTOS = [
+  {f:"idli-vada",t:"Idli Vada",c:"Morning Table",m:"1 idli + 1 vada"},
+  {f:"tatte-idli",t:"Tatte Idli",c:"Morning Table",m:"tatte idli"},
+  {f:"masala-dosa",t:"Masala Dosa",c:"Morning Table",m:"masala dosa"},
+  {f:"filter-coffee",t:"Filter Coffee",c:"Beverages",m:"filter coffee"},
+  {f:"set-dosa",t:"Set Dosa",c:"Morning Table"},
+  {f:"neer-dosa",t:"Neer Dosa",c:"Morning Table",m:"neeru dosa"},
+  {f:"samovar-chai",t:"Kerala Samovar Chai",c:"Beverages",m:"samovar"},
+  {f:"appam",t:"Vellappam",c:"Morning Table",m:"vellappam"},
+  {f:"kerala-mini-thali",t:"Mini Sadya",c:"Traditional Meals",m:"mini sadya"},
+  {f:"idiyappam",t:"Noolputtu",c:"Morning Table",m:"noolputtu"},
+  {f:"black-coffee",t:"Black Coffee",c:"Beverages",m:"black coffee"},
+  {f:"puttu",t:"Puttu & Curry",c:"Morning Table",m:"puttu"},
+  {f:"akki-rotti",t:"Akki Rotti",c:"Morning Table",m:"akki rotti"},
+  {f:"badam-milk",t:"Badam Milk",c:"Beverages",m:"badam milk big"},
+  {f:"poori",t:"Puri & Saagu",c:"Morning Table",m:"puri"},
+  {f:"ghee-rice",t:"Ghee Rice",c:"Rice",m:"ghee rice"},
+  {f:"lemon-tea",t:"Lime Tea",c:"Beverages",m:"lime tea"},
+  {f:"coconut-rice",t:"Coconut Rice",c:"Rice",m:"coconut rice"},
+  {f:"horlicks",t:"Horlicks",c:"Beverages",m:"horlicks big"},
+  {f:"jeera-rice",t:"Jeera Rice",c:"Rice",m:"jeera rice"},
+  {f:"boost",t:"Boost",c:"Beverages",m:"boost big"},
+  {f:"boiled-rice",t:"Plain Rice & Curry",c:"Rice",m:"plain rice"},
+  {f:"black-tea",t:"Black Tea with Lemon",c:"Beverages",m:"black tea"},
+  {f:"banana-fry-pazhampori",t:"Pazhampori",c:"Evening Snacks",m:"banana fry",eve:1},
+  {f:"ulli-vada",t:"Ulli Vada",c:"Evening Snacks",m:"ulli vada",eve:1},
+  {f:"masala-vada",t:"Masala Vada",c:"Evening Snacks",eve:1}
+];
+
+/* Used only if the very first load happens with no internet and nothing cached. */
+const FALLBACK_TSV = "\tBeverages\t\n\t\t\n\tFilter coffee\t25\n\tBlack coffee\t25\n\tBlack coffee with butter\t30\n\t\t\n\tKerala Samovar Chai ( Tea)\t25\n\tBlack tea with lemon and chia seed\t30\n\tTea\t30\n\tLime tea\t25\n\tGreen tea\t25\n\t\t\n\tBadam Milk Big\t50\n\tBadam Milk Small\t30\n\tBoost Big\t50\n\tBoost Small\t30\n\tHorlicks Big\t50\n\tHorlicks Small\t30\n\t\t\n\tMorning Table\t\n\t\t\n\tIdli\t25\n\tTatte Idli\t30\n\tVada\t40\n\t1 Idli + 1 vada\t65\n\t2 Idli + 1 vada\t90\n\t\t\n\tPuttu + Curry\t120\n\tVellappam + Curry\t120\n\tNoolputtu + Curry\t120\n\tMasala dosa\t120\n\tGhee roast\t120\n\tNeeru dosa + Coconut chutney + Coconut Jaggery\t120\n\tAkki Rotti\t120\n\tBanana Fry / Pazhampori\t50\n\tPuri (2) + Saagu\t100\n\t\t\n\tPulav\t100\n\tCoconut rice\t100\n\tGhee rice\t100\n\tJeera rice\t100\n\tPlain rice curry\t100\n\t\t\n\tTraditional meals\t\n\t\t\n\tMini Sadya (Kerala meal)\t180\n\t\t\n\tDesserts\t\n\t\t\n\tPayasam\t50\n\tPeni with Badam milk\t95\n\t\t\n\tEvening snacks\t\n\t\t\n\tOnion Vada (Ulli vada)\t50\n\tNey Patthiri (3)\t100\n\t\t\n\tJuices\t\n\t\t\n\tLemon Sherbat\t50\n\tNannari lemon Sherbat\t80\n\tNannari milk Sherbat with Chia seeds\t100\n\t\t\n\tPlain Lassi (Salt / Sugar)\t80\n\tLassi with Dryfruits\t100\n\t\t\n\tDry Fruits milk shake\t120";
+
+/* =====================  STAGE SCALING (any TV resolution)  ===================== */
+const stage = document.getElementById("stage");
+function fit(){
+  const s = Math.min(innerWidth/1920, innerHeight/1080);
+  stage.style.transform = `translate(${(innerWidth-1920*s)/2}px,${(innerHeight-1080*s)/2}px) scale(${s})`;
+}
+addEventListener("resize", fit); fit();
+
+/* =====================  MENU FROM SHEET  ===================== */
+const cols = document.getElementById("cols"), menuEl = document.getElementById("menu");
+let menuData = [], menuHash = "";
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function parseTSV(text){
+  const sections = []; let cur = null, pendingGap = false;
+  for (const line of text.replace(/\r/g,"").split("\n")){
+    const cells = line.split("\t").map(s => s.trim());
+    const filled = cells.filter(Boolean);
+    if (!filled.length){ pendingGap = true; continue; }
+    const last = filled[filled.length-1];
+    const hasPrice = filled.length > 1 && /^[\d.,]+$/.test(last);
+    const name = (hasPrice ? filled.slice(0,-1) : filled).join(" ");
+    if (!hasPrice){ cur = {title:name, items:[]}; sections.push(cur); pendingGap = false; continue; }
+    if (!cur){ cur = {title:"", items:[]}; sections.push(cur); }
+    if (pendingGap && cur.items.length) cur.items.push({gap:true});
+    pendingGap = false;
+    cur.items.push({name, price:last});
+  }
+  return sections.filter(s => s.items.some(i => !i.gap));
+}
+
+/* Each section is a card. Cards are packed into 3 columns so the tallest column is as short as possible. */
+function secHTML(sec, i, animate){
+  const groups = [[]]; sec.items.forEach(it => it.gap ? groups.push([]) : groups[groups.length-1].push(it));
+  return `<section class="sec" style="animation-delay:${animate? i*120 : 0}ms${animate?'':';animation-duration:.01s'}">` +
+    (sec.title ? `<h2>${esc(sec.title)}</h2>` : "") +
+    `<div class="gs">` + groups.filter(g=>g.length).map(g => `<div class="grp">` + g.map(it =>
+      `<div class="row"><span class="n">${esc(it.name)}</span><span class="p">${esc(it.price)}</span></div>`).join("") + `</div>`).join("") + `</div></section>`;
+}
+const NCOL = 3, CGAP = 24;
+function measure(sections){
+  const w = (menuEl.clientWidth - CGAP*(NCOL-1))/NCOL, probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;visibility:hidden;width:"+w+"px";
+  probe.innerHTML = sections.map((x,i)=>secHTML(x,i,false)).join(""); menuEl.appendChild(probe);
+  const hs = [...probe.children].map(e => e.offsetHeight); probe.remove(); return hs;
+}
+function pack(hs){
+  const n = hs.length; let best = {max:1e9, a:null, sq:1e18};
+  const total = Math.pow(NCOL, n);
+  for (let m=0; m<total; m++){
+    const h = [0,0,0], a = []; let x = m;
+    for (let i=0;i<n;i++){ const c = x % NCOL; x = (x-c)/NCOL; a.push(c); h[c] += hs[i] + CGAP; }
+    const mx = Math.max(...h) - CGAP, sq = h.reduce((t,v)=>t+v*v,0);
+    if (mx < best.max - 0.5 || (mx < best.max + 0.5 && sq < best.sq)) best = {max:Math.min(mx,best.max), a, sq};
+  }
+  return best;
+}
+function render(sections, animate){
+  if (sections.length > 9) sections = sections.slice(0, 9);   // keep packing instant
+  let lo = 12, hi = 34;
+  for (let i=0;i<9;i++){
+    const mid = (lo+hi)/2; menuEl.style.fontSize = mid+"px";
+    (pack(measure(sections)).max > menuEl.clientHeight) ? hi = mid : lo = mid;
+  }
+  menuEl.style.fontSize = lo.toFixed(2)+"px";
+  const pk = pack(measure(sections)), cs = [[],[],[]];
+  sections.forEach((x,i) => cs[pk.a[i]].push(secHTML(x,i,animate)));
+  cols.innerHTML = cs.filter(c=>c.length).map(c => `<div class="col">${c.join("")}</div>`).join("");
+}
+
+function apply(text, fromCache){
+  const data = parseTSV(text); if (!data.length) return false;
+  const h = JSON.stringify(data);
+  if (h === menuHash) return true;
+  const first = !menuHash; menuHash = h; menuData = data;
+  if (first) render(data, true);
+  else { cols.style.transition="opacity .6s"; cols.style.opacity=0; setTimeout(()=>{ render(data,true); cols.style.opacity=1; },650); }
+  if (!fromCache) try{ localStorage.setItem("rao-menu-tsv", text); }catch(e){}
+  return true;
+}
+
+const statusDot = document.getElementById("status");
+async function refreshSheet(){
+  try{
+    const r = await fetch(CONFIG.sheetUrl + (CONFIG.sheetUrl.includes("?")?"&":"?") + "_=" + Date.now(), {cache:"no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const t = await r.text();
+    if (!apply(t,false)) throw new Error("empty");
+    statusDot.classList.remove("off");
+  }catch(e){ statusDot.classList.add("off"); }
+}
+(function boot(){
+  let cached = null; try{ cached = localStorage.getItem("rao-menu-tsv"); }catch(e){}
+  apply(cached || FALLBACK_TSV, true);
+  refreshSheet(); setInterval(refreshSheet, CONFIG.sheetRefreshSeconds*1000);
+})();
+
+/* =====================  PHOTO SHOWCASE  ===================== */
+const photo = document.getElementById("photo"), bar = document.getElementById("bar");
+const capK = document.querySelector("#cap .k"), capT = document.querySelector("#cap .t");
+const EASE = "cubic-bezier(.76,0,.18,1)";
+const TRANSITIONS = [
+  /* soft bloom */  (el,img,ms) => { el.animate([{opacity:0},{opacity:1}],{duration:ms,easing:"ease-in-out"}); img.animate([{transform:"scale(1.22)"},{transform:"scale(1)"}],{duration:ms*1.6,easing:"cubic-bezier(.2,.7,.2,1)"}); },
+  /* curtain from right */ (el,img,ms) => { el.animate([{clipPath:"inset(0 0 0 100%)"},{clipPath:"inset(0 0 0 0)"}],{duration:ms,easing:EASE}); img.animate([{transform:"scale(1.3) translateX(8%)"},{transform:"scale(1) translateX(0)"}],{duration:ms*1.5,easing:"cubic-bezier(.2,.7,.2,1)"}); },
+  /* rise from below */ (el,img,ms) => { el.animate([{clipPath:"inset(100% 0 0 0)"},{clipPath:"inset(0 0 0 0)"}],{duration:ms,easing:EASE}); img.animate([{transform:"scale(1.3) translateY(8%)"},{transform:"scale(1) translateY(0)"}],{duration:ms*1.5,easing:"cubic-bezier(.2,.7,.2,1)"}); },
+  /* iris */ (el,img,ms) => { el.animate([{clipPath:"circle(0% at 50% 50%)"},{clipPath:"circle(75% at 50% 50%)"}],{duration:ms*1.1,easing:EASE}); img.animate([{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:ms*1.6,easing:"cubic-bezier(.2,.7,.2,1)"}); }
+];
+let order = [], idx = 0, tIdx = 0, current = null, last = null;
+
+function eligible(p){
+  if (!p.eve) return true;
+  const a = CONFIG.eveningFromHour, b = CONFIG.eveningToHour; if (!a && !b) return true;
+  const h = new Date().getHours(); return h >= a && h < b;
+}
+function nextPhoto(){
+  if (idx >= order.length){
+    order = PHOTOS.filter(eligible).sort(() => Math.random()-.5);
+    if (order.length > 1 && order[0] === last) order.push(order.shift());
+    idx = 0;
+  }
+  return (last = order[idx++]);
+}
+function priceFor(p){
+  if (!p.m) return "";
+  for (const s of menuData) for (const it of s.items) if (!it.gap && it.name.toLowerCase().includes(p.m)) return it.price;
+  return "";
+}
+const loaded = new Map();
+function load(p){
+  if (!loaded.has(p.f)) loaded.set(p.f, new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = `images/${p.f}.jpg`; }));
+  return loaded.get(p.f);
+}
+function setCaption(p){
+  const price = priceFor(p);
+  const anim = (el,from,to,ms,dl=0) => el.animate([from,to],{duration:ms,delay:dl,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
+  const out = [anim(capK,{opacity:1},{opacity:0},350), anim(capT,{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-10px)"},350)];
+  setTimeout(() => {
+    capK.textContent = p.c; capT.innerHTML = esc(p.t) + (price ? `<b>· ${esc(price)}</b>` : "");
+    anim(capK,{opacity:0,letterSpacing:".9em"},{opacity:1,letterSpacing:".42em"},1100);
+    anim(capT,{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"},900,150);
+  }, 380);
+}
+async function show(){
+  const p = nextPhoto(); const im = await load(p);
+  const ms = CONFIG.transitionMs, hold = CONFIG.photoSeconds*1000;
+  if (im){
+    const el = document.createElement("div"); el.className = "slide";
+    const img = document.createElement("img"); img.src = im.src; img.alt = p.t; el.appendChild(img);
+    photo.insertBefore(el, document.getElementById("shade"));
+    if (current){
+      TRANSITIONS[tIdx++ % TRANSITIONS.length](el,img,ms);
+    } else { el.animate([{opacity:0},{opacity:1}],{duration:1600,easing:"ease-out"}); }
+    /* slow drift while the photo is on screen */
+    const dx = (Math.random()*2-1)*2.2, dy = (Math.random()*2-1)*2.2;
+    img.animate([{transform:"scale(1)"},{transform:`scale(1.085) translate(${dx}%,${dy}%)`}],{duration:hold+ms*2,delay:ms,easing:"linear",fill:"both"});
+    const old = current; current = el;
+    if (old) setTimeout(() => old.remove(), ms + 150);
+    setCaption(p);
+    bar.getAnimations().forEach(a => a.cancel());
+    bar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:hold,easing:"linear",fill:"both"});
+    setTimeout(()=>load(peek()), hold*0.4);
+  }
+  setTimeout(show, im ? hold : 500);
+}
+function peek(){ return order[idx] || PHOTOS[0]; }
+show();
+
+/* =====================  HANDS-FREE HOUSEKEEPING  ===================== */
+let wl; async function keepAwake(){ try{ wl = await navigator.wakeLock.request("screen"); }catch(e){} }
+keepAwake(); document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAwake(); });
+const loadedAt = Date.now();
+setInterval(() => { if (Date.now()-loadedAt > CONFIG.reloadEveryHours*3600e3) location.reload(); }, 600e3);
+addEventListener("keydown", e => { if (e.key==="f"||e.key==="F") document.documentElement.requestFullscreen?.(); });
+addEventListener("dblclick", () => document.documentElement.requestFullscreen?.());
+</script>
+</body>
+</html>
