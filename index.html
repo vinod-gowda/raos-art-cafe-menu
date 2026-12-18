@@ -18,7 +18,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .12 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>")}
 
 /* ---------- MENU (static) ---------- */
-#menu{position:absolute;left:72px;top:60px;width:1268px;height:930px;font-family:var(--sans);color:var(--ink);font-size:22px}
+#menu{position:absolute;left:580px;top:60px;width:1268px;height:930px;font-family:var(--sans);color:var(--ink);font-size:22px}
 #cols{height:100%;display:flex;gap:24px;align-items:stretch;transition:opacity .6s}
 .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:24px}
 .sec{background:linear-gradient(180deg,#6a1829,#541120);border:1px solid rgba(217,165,78,.35);box-shadow:0 18px 40px -22px rgba(74,15,27,.55);border-radius:22px;padding:1.05em 1.3em 1.0em;opacity:0;transform:translateY(14px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
@@ -33,7 +33,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
 .row .p{font-family:var(--serif);font-weight:600;font-size:1.2em;line-height:1;color:var(--gold-soft);font-variant-numeric:lining-nums tabular-nums;text-align:right;min-width:2.1em}
 
 /* ---------- RIGHT COLUMN ---------- */
-#side{position:absolute;left:1388px;top:60px;width:460px;height:930px;display:flex;flex-direction:column;align-items:stretch}
+#side{position:absolute;left:72px;top:60px;width:460px;height:930px;display:flex;flex-direction:column;align-items:stretch}
 #logo{width:100%;display:block;background:#fffaf0;padding:12px 22px;border-radius:22px;border:1px solid rgba(94,20,35,.25);box-shadow:0 14px 34px -20px rgba(74,15,27,.5)}
 #photo{position:relative;margin-top:24px;width:100%;flex:1;min-height:0;border-radius:22px;overflow:hidden;background:#16201c;box-shadow:0 24px 50px -22px rgba(74,15,27,.6);isolation:isolate;border:1px solid rgba(94,20,35,.35)}
 #frame{display:none}
@@ -47,7 +47,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
 #cap .k{font-family:var(--sans);font-size:15px;letter-spacing:.4em;text-transform:uppercase;color:#b27a22;font-weight:500;padding-left:.4em}
 #cap .t{font-family:var(--serif);font-style:italic;font-weight:600;font-size:46px;line-height:1.1;color:var(--burg);margin-top:8px;white-space:nowrap}
 #cap .t b{font-family:var(--serif);font-style:normal;font-weight:600;color:#b27a22;font-size:.78em;margin-left:.5em}
-#note{position:absolute;left:72px;bottom:24px;font-family:var(--sans);font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:rgba(94,20,35,.6)}
+#note{flex:none;margin-top:6px;text-align:center;font-family:var(--sans);font-size:15px;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:rgba(94,20,35,.7);border-top:1px solid rgba(94,20,35,.25);padding-top:16px}
 #status{position:absolute;right:30px;bottom:24px;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .6s}
 #status.off{background:#c0392b;opacity:.55}
 </style>
@@ -60,8 +60,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
     <div id="photo"><div id="veg"><i></i>PURE VEG</div><div id="shade"></div><div id="bar"></div></div>
     <div id="frame"></div>
     <div id="cap"><div class="k"></div><div class="t"></div></div>
+    <div id="note">Coastal Flavours, Just Like Home</div>
   </aside>
-  <div id="note">Coastal Flavours, Just Like Home &nbsp;·&nbsp; All prices in ₹</div>
   <i id="status"></i>
 </div>
 
@@ -259,12 +259,16 @@ function setCaption(p){
     anim(capT,{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"},900,150);
   }, 380);
 }
+let lastShown = Date.now(), showTimer = null;
 async function show(){
-  const p = nextPhoto(); const im = await load(p);
+  clearTimeout(showTimer); lastShown = Date.now();
+  let im = null, p = null;
+  try{ p = nextPhoto(); im = await load(p);
   const ms = CONFIG.transitionMs, hold = CONFIG.photoSeconds*1000;
   if (im){
     const el = document.createElement("div"); el.className = "slide";
     const img = document.createElement("img"); img.src = im.src; img.alt = p.t; el.appendChild(img);
+    try{ await img.decode(); }catch(e){}   /* decode off-screen first so the new slide never paints blank */
     photo.insertBefore(el, document.getElementById("shade"));
     if (current){
       TRANSITIONS[tIdx++ % TRANSITIONS.length](el,img,ms);
@@ -273,14 +277,18 @@ async function show(){
     const dx = (Math.random()*2-1)*2.2, dy = (Math.random()*2-1)*2.2;
     img.animate([{transform:"scale(1)"},{transform:`scale(1.085) translate(${dx}%,${dy}%)`}],{duration:hold+ms*2,delay:ms,easing:"linear",fill:"both"});
     const old = current; current = el;
-    if (old) setTimeout(() => old.remove(), ms + 150);
+    if (old) setTimeout(() => old.remove(), ms*1.2 + 400);   /* longer than the slowest transition (iris = 1.1x) */
     setCaption(p);
     bar.getAnimations().forEach(a => a.cancel());
     bar.animate([{transform:"scaleX(0)"},{transform:"scaleX(1)"}],{duration:hold,easing:"linear",fill:"both"});
     setTimeout(()=>load(peek()), hold*0.4);
   }
-  setTimeout(show, im ? hold : 500);
+  }catch(e){ console.error(e); im = null; }
+  showTimer = setTimeout(show, im ? CONFIG.photoSeconds*1000 : 1500);
 }
+/* watchdog: if the loop ever stalls (throttled tab, error), restart it */
+setInterval(() => { if (Date.now()-lastShown > CONFIG.photoSeconds*3000+5000) show(); }, 5000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now()-lastShown > CONFIG.photoSeconds*1500) show(); });
 function peek(){ return order[idx] || PHOTOS[0]; }
 show();
 
