@@ -170,6 +170,8 @@ function pack(hs){
   }
   return best;
 }
+const COLUMN_ORDER = ["morning","traditional","beverage"];   // keywords in section titles, leftmost column first
+const rank = t => { const k = COLUMN_ORDER.findIndex(w => (t||"").toLowerCase().includes(w)); return k<0 ? 99 : k; };
 function render(sections, animate){
   if (sections.length > 9) sections = sections.slice(0, 9);   // keep packing instant
   let lo = 12, hi = 34;
@@ -179,8 +181,10 @@ function render(sections, animate){
   }
   menuEl.style.fontSize = lo.toFixed(2)+"px";
   const pk = pack(measure(sections)), cs = [[],[],[]];
-  sections.forEach((x,i) => cs[pk.a[i]].push(secHTML(x,i,animate)));
-  cols.innerHTML = cs.filter(c=>c.length).map(c => `<div class="col">${c.join("")}</div>`).join("");
+  sections.forEach((x,i) => cs[pk.a[i]].push({h:secHTML(x,i,animate), r:rank(x.title)}));
+  // left-to-right column order follows COLUMN_ORDER (by the first matching section in each column)
+  const cr = c => Math.min(...c.map(o=>o.r));
+  cols.innerHTML = cs.filter(c=>c.length).sort((p,q)=>cr(p)-cr(q)).map(c => `<div class="col">${c.map(o=>o.h).join("")}</div>`).join("");
 }
 
 function apply(text, fromCache){
