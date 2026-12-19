@@ -35,3 +35,9 @@ Open `index.html` (served from any web host). Everything is in this folder: inde
 ## DEV | LIVE switch (staging page only)
 - Top-left of `staging.html`: **DEV** switches the open/closed countdown off so the menu can be reviewed at any hour; **LIVE** behaves exactly like the real page (countdown outside 7:30 AM - 10:30 PM). Press **D** to flip it; the choice is remembered in that browser.
 - It exists only on the staging page. "Push to live" removes it from the page it publishes, so the live page can never be left in DEV.
+
+## Sheet layout the page reads (current)
+`B` name · `C` price · `D` availability (`Yes` / `No`) · and on a section's heading row `E` opens, `F` closes (e.g. `07:00`, `22:00:00`, Bangalore time).
+- `No` hides that dish (and skips its photo). A dish with no price just shows its name.
+- A section shows only between its E and F times; blank E/F = all day.
+- Older wording still works: `Available` / `Not available` / `Auto` in column D, and times written in the title like `Dusk Delights (4 PM onwards)`.

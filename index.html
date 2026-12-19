@@ -211,31 +211,39 @@ function visibleSections(data, now){
   return v.length ? v : data.map(withoutOff).filter(s => s && s.force !== "off");   // never show an empty board
 }
 
-const STATUS_RE = /^(available|not available|unavailable|sold out|n\/a|auto)$/i;
+/* Sheet layout:  B = name, C = price, D = availability (Yes / No), and on a section's heading row
+   E = opens, F = closes (e.g. 07:00 and 22:00:00).  Older wording is accepted too: Available / Not available / Auto
+   in column D, and a time written in the title like "Dusk Delights (4 PM onwards)". */
+const STATUS_RE = /^(yes|no|available|not available|unavailable|sold out|n\/a|auto)$/i, YESNO_RE = /^(yes|no)$/i;
+const clockCell = v => { if (!v) return null; const m = parseTime(String(v)); return (m === null || m === undefined || isNaN(m)) ? null : m; };
 let hoursParsed = {}, sheetHours = null;
 function parseTSV(text){
   const sections = []; let cur = null, pendingGap = false; hoursParsed = {};
   for (const line of text.replace(/\r/g,"").split("\n")){
     const cells = line.split("\t").map(s => s.trim());
-    const filled = cells.filter(Boolean);
-    if (!filled.length){ pendingGap = true; continue; }
+    const base = cells.findIndex(Boolean);
+    if (base < 0){ pendingGap = true; continue; }
+    const name = cells[base]; let rest = cells.slice(base+1);
     /* Optional settings rows, e.g.  "Opening time | 7:30 AM"  and  "Closing time | 10:30 PM"  (never displayed) */
-    if (filled.length >= 2){
-      const k = filled[0].toLowerCase().replace(/[:\s]+$/,"").match(/^(opening time|opens at|opens|open time|opening|closing time|closes at|closes|close time|closing)$/), tm = k && parseTime(filled[1]);
-      if (k && tm !== null && tm !== undefined && !isNaN(tm)){ hoursParsed[/^open/.test(k[1]) ? "open" : "close"] = tm*60; continue; }
+    if (rest[0]){
+      const k = name.toLowerCase().replace(/[:\s]+$/,"").match(/^(opening time|opens at|opens|open time|opening|closing time|closes at|closes|close time|closing)$/), tm = k && clockCell(rest[0]);
+      if (k && tm !== null){ hoursParsed[/^open/.test(k[1]) ? "open" : "close"] = tm*60; continue; }
     }
-    /* Optional dropdown in the last column:  Available | Not available | Auto  (blank = Auto) */
-    let status = null;
-    if (filled.length > 1 && STATUS_RE.test(filled[filled.length-1])) status = filled.pop().toLowerCase();
-    const isOff = !!status && /^(not|unavail|sold|n\/a)/.test(status), isOn = status === "available";
-    const last = filled[filled.length-1];
-    const hasPrice = filled.length > 1 && /^[\d.,]+$/.test(last);
-    const name = (hasPrice ? filled.slice(0,-1) : filled).join(" ");
-    if (!hasPrice){ const t = splitTiming(name); cur = {title:t.title, win:t.win, items:[]}; if (isOff) cur.force = "off"; else if (isOn) cur.force = "show"; sections.push(cur); pendingGap = false; continue; }
+    let price = rest[0] || "", status = rest[1] || "", tStart = rest[2] || "", tEnd = rest[3] || "";
+    if (price && STATUS_RE.test(price) && !/^[\d.,]+$/.test(price)){ tEnd = tStart; tStart = status; status = price; price = ""; }   // status written straight after the name
+    const hasPrice = /^[\d.,]+$/.test(price), yn = YESNO_RE.test(status);
+    const isOff = /^(no|not|unavail|sold|n\/a)/i.test(status), isOn = /^(yes|available)$/i.test(status);
+    if (!hasPrice && !yn){                                   // a section heading
+      const t = splitTiming(name), a = clockCell(tStart), b = clockCell(tEnd);
+      let win = t.win; if (a !== null || b !== null) win = [a === null ? 0 : a, (b === null || b === 0) ? 1440 : b];   // E/F columns win over the title
+      cur = {title: t.title, win, items:[]};
+      if (/^(not|unavail|sold|n\/a)/i.test(status)) cur.force = "off"; else if (/^available$/i.test(status)) cur.force = "show";
+      sections.push(cur); pendingGap = false; continue;
+    }
     if (!cur){ cur = {title:"", items:[]}; sections.push(cur); }
     if (pendingGap && cur.items.length) cur.items.push({gap:true});
     pendingGap = false;
-    cur.items.push(isOff ? {name, price:last, off:true} : {name, price:last});
+    cur.items.push(isOff ? {name, price: hasPrice ? price : "", off:true} : {name, price: hasPrice ? price : ""});
   }
   sheetHours = (hoursParsed.open != null && hoursParsed.close != null) ? { o: hoursParsed.open, c: hoursParsed.close } : null;
   return sections.filter(s => s.items.some(i => !i.gap));
