@@ -64,6 +64,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
 #status.off{background:#c0392b;opacity:.55}
 /*@STAGING*/
 #stagingTag{position:absolute;right:30px;top:18px;z-index:120;font:500 15px var(--sans);letter-spacing:.28em;color:#fff;background:#b3262e;padding:8px 16px;border-radius:99px;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
+#noRd{display:none;position:absolute;left:580px;top:60px;width:1268px;height:930px;z-index:60;align-items:center;justify-content:center;text-align:center;border-radius:22px;background:linear-gradient(180deg,#6a1829,#541120);color:#f4ead6;font:400 30px/1.6 var(--sans)}
+#noRd b{display:block;font:600 56px var(--serif);color:#e6b45f;margin-bottom:18px}
+#noRd code{background:rgba(255,255,255,.12);padding:2px 10px;border-radius:8px;font-size:.85em}
+#noRd div{max-width:960px}
 #modeToggle{position:absolute;left:72px;top:14px;z-index:120;display:flex;border-radius:99px;overflow:hidden;box-shadow:0 6px 18px -8px rgba(0,0,0,.5);border:1px solid rgba(94,20,35,.35);background:#fffaf0;cursor:pointer}
 #modeToggle button{all:unset;cursor:pointer;font:500 15px var(--sans);letter-spacing:.28em;padding:8px 18px 8px 20px;color:#5e1423}
 #modeToggle button.on[data-m="dev"]{background:#d9a54e;color:#3a1018}
@@ -91,6 +95,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
     <div class="t">Coastal Flavours, Just Like Home</div>
   </div>
   <!--@STAGING--><div id="stagingTag">STAGING</div>
+  <div id="noRd"><div><b>R&amp;D tab not connected</b>Staging only ever shows the sheet tab named <i>R&amp;D</i>.<br>Publish that tab to the web (File → Share → Publish to web → R&amp;D → TSV) and paste the link into <code>SHEET_RD</code>.</div></div>
   <div id="modeToggle" role="group" aria-label="Preview mode"><button data-m="dev">DEV</button><button data-m="live">LIVE</button></div><!--@/STAGING-->
 </div>
 
@@ -103,7 +108,7 @@ const SHEET_MAIN = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQy4Jx9xJaoT
 const SHEET_RD   = "";   // <- paste the R&D tab's "Publish to web" TSV link here
 const IS_STAGING = true;
 const CONFIG = {
-  sheetUrl: (IS_STAGING && SHEET_RD) ? SHEET_RD : SHEET_MAIN,
+  sheetUrl: IS_STAGING ? SHEET_RD : SHEET_MAIN,     // staging ALWAYS reads the R&D tab, never the Main/Live sheet
   sheetRefreshSeconds: 60,      // how often the Google Sheet is re-read
   photoSeconds: 8,              // how long each photo stays (also: ?interval=10 in the URL)
   transitionMs: 1700,           // length of the photo transition
@@ -406,7 +411,8 @@ function apply(text, fromCache){
 
 const statusDot = document.getElementById("status");
 (function(){ const t = document.getElementById("stagingTag"); if (!t) return;
-  t.textContent = SHEET_RD ? "STAGING · R&D DATA" : "STAGING · R&D LINK NOT SET (showing Main data)"; })();
+  t.textContent = SHEET_RD ? "STAGING · R&D TAB" : "STAGING · R&D LINK NOT SET";
+  const n = document.getElementById("noRd"); if (n && !SHEET_RD) n.style.display = "flex"; })();
 async function refreshSheet(){
   try{
     const r = await fetch(CONFIG.sheetUrl + (CONFIG.sheetUrl.includes("?")?"&":"?") + "_=" + Date.now(), {cache:"no-store"});
@@ -417,8 +423,9 @@ async function refreshSheet(){
   }catch(e){ statusDot.classList.add("off"); }
 }
 (function boot(){
+  if (IS_STAGING && !SHEET_RD) return;           // staging with no R&D link: show the notice, never fall back to other data
   let cached = null; try{ cached = localStorage.getItem(CACHE_KEY); }catch(e){}
-  apply(cached || FALLBACK_TSV, true);
+  const first = cached || (IS_STAGING ? null : FALLBACK_TSV); if (first) apply(first, true);
   refreshSheet(); setInterval(refreshSheet, CONFIG.sheetRefreshSeconds*1000);
 })();
 
