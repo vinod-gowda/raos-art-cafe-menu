@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Rao's Art Café · Menu publisher</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ivory:#f7f0e0;--burg:#5e1423;--burg2:#4a0f1b;--gold:#d9a54e;--ink:#3a1018;--ok:#2f7d4f;--bad:#b3262e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--ivory);color:var(--ink);font:400 17px/1.5 'Jost',system-ui,sans-serif;min-height:100vh;display:flex;justify-content:center;padding:48px 20px}
+main{width:100%;max-width:640px}
+img{display:block;height:64px;margin:0 auto 28px}
+h1{font:600 34px/1.1 'Cormorant Garamond',Georgia,serif;text-align:center;color:var(--burg)}
+.sub{text-align:center;opacity:.7;margin:6px 0 28px}
+.card{background:linear-gradient(180deg,#6a1829,#541120);color:#f4ead6;border-radius:22px;padding:28px;box-shadow:0 18px 40px -22px rgba(74,15,27,.55)}
+label.f{display:block;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+input[type=password]{width:100%;font:inherit;padding:13px 16px;border-radius:12px;border:1px solid rgba(217,165,78,.5);background:rgba(255,255,255,.08);color:#fff;outline:none}
+input[type=password]:focus{border-color:var(--gold)}
+.opts{margin:18px 0 4px;display:flex;gap:22px;flex-wrap:wrap}
+.opts label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.row{display:flex;gap:12px;margin-top:22px;flex-wrap:wrap}
+button{font:500 16px 'Jost',sans-serif;letter-spacing:.04em;padding:13px 22px;border-radius:12px;border:0;cursor:pointer}
+button.main{background:var(--gold);color:#3a1018;flex:1}
+button.alt{background:transparent;color:#f4ead6;border:1px solid rgba(244,234,214,.45)}
+button:disabled{opacity:.5;cursor:wait}
+#out{margin-top:22px;font-size:16px}
+#out .line{padding:8px 0;border-top:1px solid rgba(244,234,214,.18)}
+#out .ok{color:#9be0b4}#out .bad{color:#ffb4b4}
+.links{display:flex;justify-content:center;gap:26px;margin-top:26px}
+.links a{color:var(--burg);text-decoration:none;border-bottom:1px solid rgba(94,20,35,.35);padding-bottom:2px}
+.note{margin-top:30px;text-align:center;font-size:14px;opacity:.6}
+</style>
+</head>
+<body>
+<main>
+  <img src="logo.png" alt="Rao's Art Café">
+  <h1>Menu publisher</h1>
+  <p class="sub">Review the design on the staging page, then publish it here.</p>
+  <div class="card">
+    <label class="f" for="pw">Passcode</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Enter passcode">
+    <div class="opts">
+      <label><input type="checkbox" id="optData" checked> Menu &amp; prices (R&amp;D tab → Main sheet)</label>
+      <label><input type="checkbox" id="optCode" checked> Design (staging page → live page)</label>
+    </div>
+    <div class="row">
+      <button class="alt" id="btnStatus">Check status</button>
+      <button class="main" id="btnPush">Push to live</button>
+    </div>
+    <div id="out" aria-live="polite"></div>
+  </div>
+  <div class="links"><a href="staging.html" target="_blank">Open staging page</a><a href="index.html" target="_blank">Open live page</a></div>
+  <p class="note">Before every push the old Main tab is saved as a "Backup" tab in the Google Sheet, and the old design stays in GitHub history.</p>
+</main>
+<script>
+/* After deploying the Apps Script (see SETUP.md) paste its Web app URL here. */
+const ENDPOINT = "PASTE_WEB_APP_URL_HERE";
+
+const $ = id => document.getElementById(id), out = $("out"), pw = $("pw");
+try{ pw.value = sessionStorage.getItem("rao-admin-pw") || ""; }catch(e){}
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const line = (txt, cls) => out.insertAdjacentHTML("beforeend", `<div class="line ${cls||""}">${esc(txt)}</div>`);
+
+async function call(payload){
+  if (ENDPOINT.startsWith("PASTE_")) throw new Error("This page is not connected yet - see SETUP.md (step 4).");
+  if (!pw.value) throw new Error("Enter the passcode first.");
+  try{ sessionStorage.setItem("rao-admin-pw", pw.value); }catch(e){}
+  const r = await fetch(ENDPOINT, { method:"POST", redirect:"follow", body: JSON.stringify({ ...payload, passcode: pw.value }) });  // plain text body: no CORS preflight
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "Something went wrong");
+  return j;
+}
+function busy(on){ ["btnStatus","btnPush"].forEach(i => $(i).disabled = on); }
+
+$("btnStatus").onclick = async () => {
+  out.innerHTML = ""; busy(true); line("Checking…");
+  try{
+    const s = await call({ action:"status" }); out.innerHTML = "";
+    line(`R&D tab: ${s.rdRows} rows · Main tab: ${s.mainRows} rows`);
+    line(s.dataInSync ? "Menu data: R&D and Main are identical." : "Menu data: R&D differs from Main - a push will update it.", s.dataInSync ? "ok" : "");
+    line(s.codeInSync === null ? "Design: could not compare (" + s.codeNote + ")" : s.codeInSync ? "Design: live page matches staging." : "Design: staging has changes the live page does not.", s.codeInSync ? "ok" : "");
+    line("Last push: " + (s.lastPush === "never" ? "never" : new Date(s.lastPush).toLocaleString()));
+  }catch(e){ out.innerHTML = ""; line(e.message, "bad"); }
+  busy(false);
+};
+
+$("btnPush").onclick = async () => {
+  const data = $("optData").checked, code = $("optCode").checked;
+  if (!data && !code) { out.innerHTML = ""; return line("Tick at least one thing to push.", "bad"); }
+  const what = [data && "the R&D menu and prices", code && "the staging design"].filter(Boolean).join(" and ");
+  if (!confirm(`Push ${what} to the LIVE menu?\n\nThe TVs will show it within a few minutes.`)) return;
+  out.innerHTML = ""; busy(true); line("Publishing… this takes up to a minute.");
+  try{
+    const r = await call({ action:"push", data, code }); out.innerHTML = "";
+    r.log.forEach(t => line(t, "ok"));
+    line("Done. Menu changes can take a few minutes to reach the TVs; design changes about a minute plus the TV's next reload (or refresh it).", "ok");
+  }catch(e){ out.innerHTML = ""; line(e.message, "bad"); }
+  busy(false);
+};
+</script>
+</body>
+</html>

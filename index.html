@@ -24,11 +24,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
 .sec{background:linear-gradient(180deg,#6a1829,#541120);border:1px solid rgba(217,165,78,.35);box-shadow:0 18px 40px -22px rgba(74,15,27,.55);border-radius:22px;padding:1.05em 1.3em 1.0em;opacity:0;transform:translateY(14px);animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
 @keyframes rise{to{opacity:1;transform:none}}
 .sec{display:flex;flex-direction:column}
-.col .sec:last-child{flex:1}
 .gs{flex:1;display:flex;flex-direction:column;justify-content:flex-start}
 .sec h2{font-family:var(--sans);font-weight:500;text-transform:uppercase;font-size:.78em;letter-spacing:.3em;line-height:1;color:var(--gold);padding-bottom:.95em;margin-bottom:.35em;border-bottom:1px solid rgba(217,165,78,.45)}
 .grp+.grp{margin-top:.55em;padding-top:.55em;border-top:1px solid rgba(242,233,214,.10)}
-.row{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:.26em 0;line-height:1.22}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:1em;padding:calc(.26em + var(--xp,0px)) 0;line-height:1.22}
 .row .n{font-weight:400;letter-spacing:.01em;color:var(--ink);flex:1;min-width:0}
 .row .p{font-family:var(--serif);font-weight:600;font-size:1.2em;line-height:1;color:var(--gold-soft);font-variant-numeric:lining-nums tabular-nums;text-align:right;min-width:2.1em}
 
@@ -48,6 +47,18 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
 #cap .t{font-family:var(--serif);font-style:italic;font-weight:600;font-size:46px;line-height:1.1;color:var(--burg);margin-top:8px;white-space:nowrap}
 #cap .t b{font-family:var(--serif);font-style:normal;font-weight:600;color:#b27a22;font-size:.78em;margin-left:.5em}
 #note{flex:none;margin-top:6px;text-align:center;font-family:var(--sans);font-size:15px;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:rgba(94,20,35,.7);border-top:1px solid rgba(94,20,35,.25);padding-top:16px}
+#dots{position:absolute;left:580px;width:1268px;top:1018px;display:flex;justify-content:center;gap:14px}
+#dots i{width:11px;height:11px;border-radius:50%;background:rgba(94,20,35,.25);transition:background .4s,transform .4s}
+#dots i.on{background:var(--gold);transform:scale(1.3)}
+#closed{position:absolute;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  background:radial-gradient(1100px 760px at 50% 42%,#fffaf0,#f7f0e0 62%,#efe4cc);opacity:0;visibility:hidden;transition:opacity 1.2s ease,visibility 0s linear 1.2s}
+#closed.on{opacity:1;visibility:visible;transition:opacity 1.2s ease}
+#closed img{width:560px;background:#fffaf0;padding:14px 28px;border-radius:26px;border:1px solid rgba(94,20,35,.25);box-shadow:0 22px 50px -26px rgba(74,15,27,.55)}
+#closed .k{margin-top:78px;font:500 34px var(--sans);letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:#b27a22}
+#closed #count{margin-top:14px;font:600 250px/1 var(--serif);font-variant-numeric:lining-nums tabular-nums;letter-spacing:.02em;color:var(--burg)}
+#closed .s{margin-top:26px;font:500 30px var(--sans);letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:rgba(94,20,35,.8)}
+#closed .t{position:absolute;bottom:60px;font:400 22px var(--sans);letter-spacing:.4em;padding-left:.4em;text-transform:uppercase;color:rgba(94,20,35,.55)}
+#status{z-index:120}
 #status{position:absolute;right:30px;bottom:24px;width:9px;height:9px;border-radius:50%;background:var(--green);opacity:0;transition:opacity .6s}
 #status.off{background:#c0392b;opacity:.55}
 </style>
@@ -63,19 +74,38 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--cream);cursor:
     <div id="note">Coastal Flavours, Just Like Home</div>
   </aside>
   <i id="status"></i>
-</div>
+  <div id="dots"></div>
+  <div id="closed" aria-live="polite">
+    <img src="logo.png" alt="Rao's Art Café">
+    <div class="k">Service begins in</div>
+    <div id="count">00:00:00</div>
+    <div class="s" id="opensAt"></div>
+    <div class="t">Coastal Flavours, Just Like Home</div>
+  </div>
+  </div>
 
 <script>
 /* =====================  SETTINGS — edit here  ===================== */
+/* Which sheet feeds this page.  LIVE page = Main sheet (the client edits it).
+   STAGING page = the R&D tab (published as TSV).  The admin "Push to live" button flips IS_STAGING
+   to false and copies this file to index.html, so the live page always reads the Main sheet. */
+const SHEET_MAIN = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQy4Jx9xJaoTB0PchrhwgblsVldg2fdJqzYv92wrV_oiLGdWBqZcXq5ZBfMOybxLAn_aBIHAXJ4EeN2/pub?output=tsv";
+const SHEET_RD   = "";   // <- paste the R&D tab's "Publish to web" TSV link here
+const IS_STAGING = false;
 const CONFIG = {
-  sheetUrl: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQy4Jx9xJaoTB0PchrhwgblsVldg2fdJqzYv92wrV_oiLGdWBqZcXq5ZBfMOybxLAn_aBIHAXJ4EeN2/pub?output=tsv",
+  sheetUrl: (IS_STAGING && SHEET_RD) ? SHEET_RD : SHEET_MAIN,
   sheetRefreshSeconds: 60,      // how often the Google Sheet is re-read
   photoSeconds: 8,              // how long each photo stays (also: ?interval=10 in the URL)
   transitionMs: 1700,           // length of the photo transition
   eveningFromHour: 15,          // "Evening only" photos appear from this hour (24h clock) ...
   eveningToHour: 23,            // ... until this hour. Set both to 0 to always show them.
+  opensAt: "7:30 AM",                  // restaurant hours (Bangalore time), e.g. "7:30 AM" / "10:30 PM". Outside them the screen shows the
+  closesAt: "10:30 PM",                 // "Service begins in HH:MM:SS" countdown. Blank = always open. The sheet can override (see README).
+  minFontPx: 19,                // smallest menu text allowed; if the menu needs smaller it is split over auto-rotating pages
+  menuPageSeconds: 15,          // how long each menu page stays when the menu needs more than one
   reloadEveryHours: 12          // page quietly reloads itself to stay fresh
 };
+const CACHE_KEY = IS_STAGING ? "rao-menu-tsv-staging" : "rao-menu-tsv";
 const q = new URLSearchParams(location.search);
 if (q.get("interval")) CONFIG.photoSeconds = Math.max(3, +q.get("interval"));
 if (q.get("refresh"))  CONFIG.sheetRefreshSeconds = Math.max(15, +q.get("refresh"));
@@ -126,21 +156,88 @@ const cols = document.getElementById("cols"), menuEl = document.getElementById("
 let menuData = [], menuHash = "";
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+/* ---- Time windows. A section title like "Dusk Delights (4 PM onwards)" is shown only inside that window,
+   judged on Bangalore time (IST) whatever the TV's own clock says. The "( ... )" is never displayed. ---- */
+/* Bangalore time. For testing, ?at=06:59:50 starts the page's clock at that IST time (it keeps running). */
+const SIM = (() => { const m = (new URLSearchParams(location.search).get("at")||"").match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
+  return m ? { base: +m[1]*3600 + +m[2]*60 + +(m[3]||0), t0: Date.now() } : null; })();
+function istSeconds(){
+  if (SIM) return Math.floor(SIM.base + (Date.now()-SIM.t0)/1000) % 86400;
+  const p = new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const g = t => +p.find(x=>x.type===t).value; return g("hour")*3600 + g("minute")*60 + g("second");
+}
+function istMinutes(){ return Math.floor(istSeconds()/60); }
+function parseTime(t, fallbackMer){
+  t = t.trim().toLowerCase(); if (!t) return null;
+  if (/midnight/.test(t)) return 0;
+  const m = t.match(/(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.|p\.m\.)?/);
+  if (!m) return /noon/.test(t) ? 720 : null;
+  let h = +m[1], mi = +(m[2]||0), mer = m[3] ? m[3][0] : (/noon/.test(t) ? "p" : fallbackMer);
+  if (mer === "p" && h < 12) h += 12; if (mer === "a" && h === 12) h = 0;
+  return h*60 + mi;
+}
+function splitTiming(title){
+  const m = title.match(/^(.*?)\s*[(\[]([^)\]]*)[)\]]\s*$/);
+  if (!m || !/(\d|noon|midnight|onward|till|until)/i.test(m[2])) return {title, win:null};
+  const t = m[2].trim();
+  let a = null, b = null, mm;
+  if ((mm = t.match(/^(?:till|until|before|upto|up to)\s+(.+)$/i))) { a = 0; b = parseTime(mm[1]); }
+  else if ((mm = t.match(/^(.+?)\s*(?:onwards?|and after|till close|till late|\+)\s*$/i))) { a = parseTime(mm[1]); b = 1440; }
+  else if ((mm = t.match(/^(.+?)\s*(?:-|–|—|to)\s*(.+)$/i))) {
+    const mer2 = (mm[2].match(/(am|pm)/i)||[])[1];
+    b = parseTime(mm[2]); a = parseTime(mm[1], mer2 ? mer2[0].toLowerCase() : undefined);
+    if (a !== null && b !== null && !/(am|pm|noon)/i.test(mm[1]) && a > b && mer2) a -= 720;   // "10 - 11 AM"
+  }
+  if (a === null || b === null || isNaN(a) || isNaN(b)) return {title, win:null};   // not a timing: leave the title alone
+  return {title: m[1].trim(), win:[a,b]};
+}
+function inWindow(win, now){
+  if (!win) return true;
+  const [a,b] = win;
+  return a <= b ? (now >= a && now < b) : (now >= a || now < b);   // a>b = runs past midnight
+}
+function sectionShown(s, now){     /* dropdown beats the clock: Available = always, Not available = never, Auto = by time (IST) */
+  if (s.force === "show") return true;
+  if (s.force === "off") return false;
+  return inWindow(s.win, now===undefined ? istMinutes() : now);
+}
+function withoutOff(sec){          /* drop "Not available" dishes, tidy the gaps, drop the section if nothing is left */
+  const items = []; for (const it of sec.items){ if (it.off) continue; if (it.gap && (!items.length || items[items.length-1].gap)) continue; items.push(it); }
+  while (items.length && items[items.length-1].gap) items.pop();
+  return items.some(i => !i.gap) ? Object.assign({}, sec, {items}) : null;
+}
+function visibleSections(data, now){
+  const v = data.filter(s => sectionShown(s, now)).map(withoutOff).filter(Boolean);
+  return v.length ? v : data.map(withoutOff).filter(s => s && s.force !== "off");   // never show an empty board
+}
+
+const STATUS_RE = /^(available|not available|unavailable|sold out|n\/a|auto)$/i;
+let hoursParsed = {}, sheetHours = null;
 function parseTSV(text){
-  const sections = []; let cur = null, pendingGap = false;
+  const sections = []; let cur = null, pendingGap = false; hoursParsed = {};
   for (const line of text.replace(/\r/g,"").split("\n")){
     const cells = line.split("\t").map(s => s.trim());
     const filled = cells.filter(Boolean);
     if (!filled.length){ pendingGap = true; continue; }
+    /* Optional settings rows, e.g.  "Opening time | 7:30 AM"  and  "Closing time | 10:30 PM"  (never displayed) */
+    if (filled.length >= 2){
+      const k = filled[0].toLowerCase().replace(/[:\s]+$/,"").match(/^(opening time|opens at|opens|open time|opening|closing time|closes at|closes|close time|closing)$/), tm = k && parseTime(filled[1]);
+      if (k && tm !== null && tm !== undefined && !isNaN(tm)){ hoursParsed[/^open/.test(k[1]) ? "open" : "close"] = tm*60; continue; }
+    }
+    /* Optional dropdown in the last column:  Available | Not available | Auto  (blank = Auto) */
+    let status = null;
+    if (filled.length > 1 && STATUS_RE.test(filled[filled.length-1])) status = filled.pop().toLowerCase();
+    const isOff = !!status && /^(not|unavail|sold|n\/a)/.test(status), isOn = status === "available";
     const last = filled[filled.length-1];
     const hasPrice = filled.length > 1 && /^[\d.,]+$/.test(last);
     const name = (hasPrice ? filled.slice(0,-1) : filled).join(" ");
-    if (!hasPrice){ cur = {title:name, items:[]}; sections.push(cur); pendingGap = false; continue; }
+    if (!hasPrice){ const t = splitTiming(name); cur = {title:t.title, win:t.win, items:[]}; if (isOff) cur.force = "off"; else if (isOn) cur.force = "show"; sections.push(cur); pendingGap = false; continue; }
     if (!cur){ cur = {title:"", items:[]}; sections.push(cur); }
     if (pendingGap && cur.items.length) cur.items.push({gap:true});
     pendingGap = false;
-    cur.items.push({name, price:last});
+    cur.items.push(isOff ? {name, price:last, off:true} : {name, price:last});
   }
+  sheetHours = (hoursParsed.open != null && hoursParsed.close != null) ? { o: hoursParsed.open, c: hoursParsed.close } : null;
   return sections.filter(s => s.items.some(i => !i.gap));
 }
 
@@ -160,7 +257,17 @@ function measure(sections){
   const hs = [...probe.children].map(e => e.offsetHeight); probe.remove(); return hs;
 }
 function pack(hs){
-  const n = hs.length; let best = {max:1e9, a:null, sq:1e18};
+  const n = hs.length;
+  if (n > 10){                                   // many cards: greedy (tallest first) + a few improving moves
+    const a = new Array(n).fill(0), h = [0,0,0];
+    hs.map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]).forEach(([v,i]) => { const c = h.indexOf(Math.min(...h)); a[i] = c; h[c] += v + CGAP; });
+    for (let pass=0; pass<4; pass++) for (let i=0;i<n;i++){
+      const from = a[i]; for (let to=0; to<NCOL; to++){ if (to === from) continue;
+        if (Math.max(h[to]+hs[i]+CGAP, h[from]-hs[i]-CGAP) < Math.max(h[from], h[to]) - 0.5){ h[from] -= hs[i]+CGAP; h[to] += hs[i]+CGAP; a[i] = to; break; } }
+    }
+    return {max: Math.max(...h) - CGAP, a, sq: h.reduce((t,v)=>t+v*v,0)};
+  }
+  let best = {max:1e9, a:null, sq:1e18};
   const total = Math.pow(NCOL, n);
   for (let m=0; m<total; m++){
     const h = [0,0,0], a = []; let x = m;
@@ -172,9 +279,78 @@ function pack(hs){
 }
 const COLUMN_ORDER = ["morning","traditional","beverage"];   // keywords in section titles, leftmost column first
 const rank = t => { const k = COLUMN_ORDER.findIndex(w => (t||"").toLowerCase().includes(w)); return k<0 ? 99 : k; };
-function render(sections, animate){
-  if (sections.length > 9) sections = sections.slice(0, 9);   // keep packing instant
-  let lo = 12, hi = 34;
+/* Make every column end at the same line: the spare height of a shorter column is shared out evenly as a
+   little extra air around each row (capped so it never looks stretched); only in a very sparse column does
+   the remainder go to the last card. */
+function fillColumns(){
+  const H = menuEl.clientHeight, fs = parseFloat(getComputedStyle(menuEl).fontSize) || 22;
+  cols.querySelectorAll(".col").forEach(col => {
+    col.style.removeProperty("--xp"); const secs = [...col.children]; secs.forEach(x => x.style.flexGrow = "");
+    const rows = col.querySelectorAll(".row").length; if (!rows) return;
+    const nat = secs.reduce((a,x) => a + x.offsetHeight, 0) + CGAP*(secs.length-1), slack = H - nat;
+    if (slack <= 1) return;
+    const extra = Math.min(slack / rows, fs * 0.6);          // total extra height per row
+    col.style.setProperty("--xp", (extra/2).toFixed(2) + "px");
+    secs[secs.length-1].style.flexGrow = 1;                  // anything left over lands in the last card
+  });
+}
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fillColumns());
+
+/* A section too tall for one column even at the smallest readable size is cut into "(cont.)" cards. */
+function splitSection(sec, h, H){
+  const rows = sec.items.filter(x => !x.gap).length;
+  let parts = Math.max(2, Math.ceil(h / (H*0.9)));
+  parts = Math.ceil(parts / NCOL) * NCOL;                 // always a whole number of rows of columns, so no column is left empty
+  const per = Math.ceil(rows / parts);
+  const out = []; let cur = [], n = 0;
+  for (const it of sec.items){
+    if (it.gap){ if (cur.length) cur.push(it); continue; }
+    if (n >= per && out.length < parts-1){ while (cur.length && cur[cur.length-1].gap) cur.pop(); out.push(cur); cur = []; n = 0; }
+    cur.push(it); n++;
+  }
+  while (cur.length && cur[cur.length-1].gap) cur.pop(); if (cur.length) out.push(cur);
+  return out.map((items,k) => Object.assign({}, sec, {title: k ? (sec.title ? sec.title + " (cont.)" : "") : sec.title, items}));
+}
+/* Split the visible sections into as few pages as possible, each fitting the screen at CONFIG.minFontPx or larger. */
+function paginate(sections){
+  const H = menuEl.clientHeight;
+  let secs = sections.map((x,i)=>[x,i]).sort((p,q)=>rank(p[0].title)-rank(q[0].title) || p[1]-q[1]).map(p=>p[0]);
+  menuEl.style.fontSize = CONFIG.minFontPx + "px";
+  let hs = measure(secs), split = false, out = [];
+  secs.forEach((x,i) => { if (hs[i] > H){ out.push(...splitSection(x, hs[i], H)); split = true; } else out.push(x); });
+  if (split){ secs = out; hs = measure(secs); }
+  const fits = idx => pack(idx.map(i => hs[i])).max <= H;
+  const order = secs.map((_,i)=>i); let pages = [], cur = [];
+  order.forEach(i => { if (!cur.length || fits(cur.concat(i))) cur.push(i); else { pages.push(cur); cur = [i]; } });
+  pages.push(cur);
+  const greedy = pages, P = pages.length;
+  if (P > 1){            // same page count, but spread the cards evenly instead of a full page + a nearly empty one
+    const total = hs.reduce((a,b)=>a+b,0); pages = []; cur = []; let acc = 0;
+    for (const i of order){
+      const more = acc + hs[i]/2 > (pages.length+1) * total / P && pages.length < P-1;
+      if (cur.length && (more || !fits(cur.concat(i)))){ pages.push(cur); cur = []; }
+      cur.push(i); acc += hs[i];
+    }
+    pages.push(cur);
+    if (pages.length > P) pages = greedy;
+  }
+  /* first-fit-decreasing can need fewer pages than reading order does: use it only when it saves a page */
+  if (pages.length > 1){
+    const ffd = []; order.slice().sort((p,q) => hs[q]-hs[p]).forEach(i => {
+      const pg = ffd.find(g => fits(g.concat(i))); if (pg) pg.push(i); else ffd.push([i]); });
+    if (ffd.length < pages.length) pages = ffd.map(g => g.sort((p,q) => p-q));
+  }
+  return pages.map(p => p.map(i => secs[i]));
+}
+
+let menuPages = [], pageIdx = 0, pageTimer = null;
+const dotsEl = document.getElementById("dots");
+function drawDots(){
+  dotsEl.innerHTML = menuPages.length > 1 ? menuPages.map((_,i) => `<i class="${i===pageIdx?'on':''}"></i>`).join("") : "";
+}
+/* Draw one page: biggest text size at which it fits, cards packed into 3 columns, bottoms evened out. */
+function drawPage(sections, animate){
+  let lo = CONFIG.minFontPx, hi = 34;
   for (let i=0;i<9;i++){
     const mid = (lo+hi)/2; menuEl.style.fontSize = mid+"px";
     (pack(measure(sections)).max > menuEl.clientHeight) ? hi = mid : lo = mid;
@@ -185,20 +361,42 @@ function render(sections, animate){
   // left-to-right column order follows COLUMN_ORDER (by the first matching section in each column)
   const cr = c => Math.min(...c.map(o=>o.r));
   cols.innerHTML = cs.filter(c=>c.length).sort((p,q)=>cr(p)-cr(q)).map(c => `<div class="col">${c.map(o=>o.h).join("")}</div>`).join("");
+  fillColumns();
 }
+function render(sections, animate){
+  clearInterval(pageTimer); pageTimer = null;
+  menuPages = sections.length ? paginate(sections) : [[]]; pageIdx = 0;
+  drawPage(menuPages[0], animate); drawDots();
+  if (menuPages.length > 1) pageTimer = setInterval(() => {         // more than one page: rotate by themselves
+    cols.style.transition = "opacity .6s"; cols.style.opacity = 0;
+    setTimeout(() => { pageIdx = (pageIdx+1) % menuPages.length; drawPage(menuPages[pageIdx], true); drawDots(); cols.style.opacity = 1; }, 650);
+  }, CONFIG.menuPageSeconds*1000);
+}
+
+let shown = "";
+const visKey = () => visibleSections(menuData).map(s => s.title).join("|");
+/* every 20 s: if a section's time window has opened or closed (IST), fade the board over to the new list */
+setInterval(() => {
+  if (!menuData.length) return; const k = visKey(); if (k === shown) return; shown = k;
+  cols.style.transition="opacity .6s"; cols.style.opacity=0;
+  setTimeout(()=>{ render(visibleSections(menuData),true); cols.style.opacity=1; },650);
+}, 20000);
 
 function apply(text, fromCache){
   const data = parseTSV(text); if (!data.length) return false;
   const h = JSON.stringify(data);
   if (h === menuHash) return true;
   const first = !menuHash; menuHash = h; menuData = data;
-  if (first) render(data, true);
-  else { cols.style.transition="opacity .6s"; cols.style.opacity=0; setTimeout(()=>{ render(data,true); cols.style.opacity=1; },650); }
-  if (!fromCache) try{ localStorage.setItem("rao-menu-tsv", text); }catch(e){}
+  shown = visKey();
+  if (first) render(visibleSections(data), true);
+  else { cols.style.transition="opacity .6s"; cols.style.opacity=0; setTimeout(()=>{ render(visibleSections(menuData),true); cols.style.opacity=1; },650); }
+  if (!fromCache) try{ localStorage.setItem(CACHE_KEY, text); }catch(e){}
   return true;
 }
 
 const statusDot = document.getElementById("status");
+(function(){ const t = document.getElementById("stagingTag"); if (!t) return;
+  t.textContent = SHEET_RD ? "STAGING · R&D DATA" : "STAGING · R&D LINK NOT SET (showing Main data)"; })();
 async function refreshSheet(){
   try{
     const r = await fetch(CONFIG.sheetUrl + (CONFIG.sheetUrl.includes("?")?"&":"?") + "_=" + Date.now(), {cache:"no-store"});
@@ -209,7 +407,7 @@ async function refreshSheet(){
   }catch(e){ statusDot.classList.add("off"); }
 }
 (function boot(){
-  let cached = null; try{ cached = localStorage.getItem("rao-menu-tsv"); }catch(e){}
+  let cached = null; try{ cached = localStorage.getItem(CACHE_KEY); }catch(e){}
   apply(cached || FALLBACK_TSV, true);
   refreshSheet(); setInterval(refreshSheet, CONFIG.sheetRefreshSeconds*1000);
 })();
@@ -226,14 +424,22 @@ const TRANSITIONS = [   /* opacity + transform only: these run on the GPU compos
 ];
 let order = [], idx = 0, tIdx = 0, current = null, last = null;
 
+function dishState(p){    /* "off" if the sheet says this dish is not available, or its section is not showing now */
+  if (!p.m) return "ok";
+  for (const sec of menuData) for (const it of sec.items)
+    if (!it.gap && it.name.toLowerCase().includes(p.m)) return (it.off || !sectionShown(sec)) ? "off" : "ok";
+  return "ok";
+}
 function eligible(p){
+  if (dishState(p) === "off") return false;
   if (!p.eve) return true;
   const a = CONFIG.eveningFromHour, b = CONFIG.eveningToHour; if (!a && !b) return true;
-  const h = new Date().getHours(); return h >= a && h < b;
+  const h = Math.floor(istMinutes()/60); return h >= a && h < b;     /* Bangalore time */
 }
 function nextPhoto(){
   if (idx >= order.length){
-    order = PHOTOS.filter(eligible).sort(() => Math.random()-.5);
+    order = PHOTOS.filter(eligible); if (!order.length) order = PHOTOS.slice();   /* never run dry */
+    order.sort(() => Math.random()-.5);
     if (order.length > 1 && order[0] === last) order.push(order.shift());
     idx = 0;
   }
@@ -255,7 +461,7 @@ function setCaption(p){
   const anim = (el,from,to,ms,dl=0) => el.animate([from,to],{duration:ms,delay:dl,easing:"cubic-bezier(.2,.7,.2,1)",fill:"both"});
   const out = [anim(capK,{opacity:1},{opacity:0},350), anim(capT,{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-10px)"},350)];
   setTimeout(() => {
-    capK.textContent = p.c; capT.innerHTML = esc(p.t) + (price ? `<b>· ${esc(price)}</b>` : "");
+    capK.textContent = p.c; capT.textContent = p.t;   /* name only - no price on the photo caption */
     anim(capK,{opacity:0,letterSpacing:".9em"},{opacity:1,letterSpacing:".42em"},1100);
     anim(capT,{opacity:0,transform:"translateY(16px)"},{opacity:1,transform:"none"},900,150);
   }, 380);
@@ -293,6 +499,31 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && Da
 function peek(){ return order[idx] || PHOTOS[0]; }
 show();
 
+/* =====================  CLOSED SCREEN: "Service begins in HH:MM:SS"  ===================== */
+/* Outside opening hours (Bangalore time) the whole board is replaced by a countdown to the next opening.
+   Hours come from the sheet ("Opening time" / "Closing time" rows) or, failing that, CONFIG.opensAt / closesAt. */
+const closedEl = document.getElementById("closed"), countEl = document.getElementById("count"), opensEl = document.getElementById("opensAt");
+const clockSecs = v => { const m = parseTime(String(v||"")); return (m === null || m === undefined || isNaN(m)) ? null : m*60; };
+function hoursNow(){
+  if (window.__devMode) return null;            // staging DEV switch: ignore opening hours
+  const o = sheetHours ? sheetHours.o : clockSecs(CONFIG.opensAt), c = sheetHours ? sheetHours.c : clockSecs(CONFIG.closesAt);
+  return (o == null || c == null || o === c) ? null : { o, c };
+}
+function fmtClock(sec){ let h = Math.floor(sec/3600) % 24; const mi = Math.floor(sec%3600/60), ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(mi).padStart(2,"0") + " " + ap; }
+function tickClosed(){
+  const hr = hoursNow(); let closed = false, left = 0;
+  if (hr){
+    const n = istSeconds(), o = hr.o, c = hr.c, open = o < c ? (n >= o && n < c) : (n >= o || n < c);
+    if (!open){ closed = true; left = n < o ? o - n : 86400 - n + o; }    // later today, or tomorrow morning
+  }
+  closedEl.classList.toggle("on", closed);
+  if (closed){
+    const t = [Math.floor(left/3600), Math.floor(left%3600/60), left%60].map(v => String(v).padStart(2,"0")).join(":");
+    if (countEl.textContent !== t) countEl.textContent = t;
+    opensEl.textContent = "Opens at " + fmtClock(hr.o);
+  }
+}
+setInterval(tickClosed, 250); tickClosed();
 /* =====================  HANDS-FREE HOUSEKEEPING  ===================== */
 let wl; async function keepAwake(){ try{ wl = await navigator.wakeLock.request("screen"); }catch(e){} }
 keepAwake(); document.addEventListener("visibilitychange", () => { if (!document.hidden) keepAwake(); });
